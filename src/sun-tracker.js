@@ -23,6 +23,7 @@ export const ShutterSchedule = {
   Open: 1,
   ClosingTime: 2,
   Closed: 3,
+  Disabled: 4,
 };
 
 // export const ScheduledActions = {
@@ -108,8 +109,18 @@ export function getSchedule(date, location) {
   };
 }
 
-export function getAction(time, location) {
+export function getAction(time, location, disabledWeekdays = []) {
+  if (
+    !Array.isArray(disabledWeekdays) ||
+    disabledWeekdays.some((day) => !Number.isInteger(day) || day < 0 || day > 6)
+  ) {
+    throw new Error('disabledWeekdays must be an array of integers from 0 to 6');
+  }
+
   const timeJS = dayjs(time);
+  if (disabledWeekdays.includes(timeJS.day())) {
+    return ShutterSchedule.Disabled;
+  }
 
   const dayEvents = getEvents(time, location);
   const opening = dayEvents.opening;
@@ -133,5 +144,5 @@ export function getAction(time, location) {
 export function getCurrentAction() {
   const now = new Date();
 
-  return getAction(now, AppConfig.location);
+  return getAction(now, AppConfig.location, AppConfig.disabledWeekdays);
 }

@@ -89,5 +89,27 @@ test('Paris shutters are open late (Sunday): 12-03-2023 09:10', () => {
   expect(shutterState).toBe(st.ShutterSchedule.Open);
 });
 
+test('disabled weekdays skip both movements and leave other days unchanged', () => {
+  const sunday = new Date(2023, 2, 12, 12);
+  const { today, tomorrow } = st.getSchedule(sunday, paris);
+
+  for (const [event, action] of [
+    ['opening', st.ShutterSchedule.OpeningTime],
+    ['closing', st.ShutterSchedule.ClosingTime],
+  ]) {
+    const time = today[event][0].toDate();
+    expect(st.getAction(time, paris)).toBe(action);
+    expect(st.getAction(time, paris, [])).toBe(action);
+    expect(st.getAction(time, paris, [0, 6])).toBe(st.ShutterSchedule.Disabled);
+    expect(st.getAction(tomorrow[event][0].toDate(), paris, [0, 6])).toBe(action);
+  }
+});
+
+test('invalid disabled weekdays are rejected', () => {
+  for (const days of ['0', [7], [-1], [1.5], ['6']]) {
+    expect(() => st.getAction(new Date(), paris, days)).toThrow('disabledWeekdays');
+  }
+});
+
 // console.log(st.getSchedule(new Date(2023, 2, 11, 20, 30, 0), paris));
 // console.log(st.getTimes(new Date(2023, 2, 11, 20, 30, 0), paris));

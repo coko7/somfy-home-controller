@@ -19,6 +19,7 @@ I am not a Node expert so maybe there is a cleaner way to handle JSON file impor
   "port": 8443,
   "gatewaySuffix": "home",
   "token": "PUT_YOUR_SUPER_SECRET_TOKEN_HERE",
+  "disabledWeekdays": [],
   "location": {
     "latitude": 0.0,
     "longitude": 0.0,
@@ -55,6 +56,13 @@ I am not a Node expert so maybe there is a cleaner way to handle JSON file impor
     ```bash
     pm2 start npm --name "my-somfy-home-controller" -- start 
     ```
+
+## Pausing automatic movement on selected weekdays
+
+Set `"disabledWeekdays": [0, 6]` in `shc-config.json` to skip both automatic
+opening and closing on weekends. Use integers from `0` (Sunday) to `6`
+(Saturday), in the local time of the machine running the app. Omit the option
+or use `[]` to run every day. Manual CLI commands still work on skipped days.
 
 ## 💻 Command Line Interface
 
