@@ -35,6 +35,7 @@ async function autoDaylightBlinds() {
         break;
       case st.ShutterSchedule.Open:
       case st.ShutterSchedule.Closed:
+      case st.ShutterSchedule.Disabled:
         break;
       default:
         throw new Error(`Unknown schedule state: ${schedState}`);
